@@ -1,16 +1,20 @@
-/**
- * Learn more about light and dark modes:
- * https://docs.expo.dev/guides/color-schemes/
- */
-
-import { darkColors, lightColors } from "@/theme/theme";
+import { darkColors, lightColors } from '@/theme/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { type ThemeMode, useThemeContext } from '@/features/theme/ThemeContext';
 
 export function useTheme() {
+  const ctx = useThemeContext();
   const scheme = useColorScheme();
-  const isDark = scheme === 'dark';
 
+  if (ctx) {
+    return ctx;
+  }
+
+  const isDark = scheme === 'dark';
   return {
-    colors: isDark ? darkColors : lightColors, isDark
+    themeMode: 'system' as ThemeMode,
+    colors: isDark ? darkColors : lightColors,
+    isDark,
+    setThemeMode: (_mode: ThemeMode) => {},
   };
 }

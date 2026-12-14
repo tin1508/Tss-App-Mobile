@@ -8,11 +8,12 @@ const AuthContext = createContext<AuthContextType>({
     user: null,
     login: () => {},
     logout: () => {},
+    googleLogin: () => {}
 });
 
 export function AuthProvider({children}: {children: React.ReactNode}) {
     const [isSignedIn, setIsSignedIn] = useState(false);
-    const [user, setUser] = useState<UserProfile | null>(DEMO_ACCOUNT.profile);
+    const [user, setUser] = useState<UserProfile | null>(null);
 
     const login = (profile?: UserProfile | null) => {
         setIsSignedIn(true);
@@ -23,8 +24,13 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
         setUser(null);
     }
 
+    const googleLogin = () => {
+        setIsSignedIn(true);
+        setUser(null);
+    }
+
     return (
-        <AuthContext.Provider value={{isSignedIn, user, login, logout}}>
+        <AuthContext.Provider value={{isSignedIn, user, login, logout, googleLogin}}>
             {children}
         </AuthContext.Provider>
     );

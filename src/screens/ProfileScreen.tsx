@@ -11,6 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
+import { useLanguage } from '@/features/language/LanguageContext';
 import { useTheme } from '@/hooks/use-theme';
 import { DEMO_ACCOUNT } from '@/features/auth/data/demoAccount';
 import {profileStyles} from '@/styles/ProfileStyles';
@@ -68,18 +69,43 @@ function Card({title, children} : {title: string, children: React.ReactNode}){
 }
 
 export function ProfileScreen(){
-    const { colors } = useTheme();
+    const { colors, isDark, themeMode, setThemeMode } = useTheme();
     const { user, logout } = useAuth();
+    const { t, setLanguage } = useLanguage();
 
     const profile = user || DEMO_ACCOUNT.profile;
 
     const avatarSource = profile.avatarUrl?.startsWith('http') ? {uri: profile.avatarUrl}
                         : require('@/assets/images/store_default_avatar.png');
+    const themeLabel =
+      themeMode === 'system'
+        ? t.profile.themeSystem
+        : themeMode === 'dark'
+        ? t.profile.themeDark
+        : t.profile.themeLight;
+
+    function handleSelectTheme() {
+      Alert.alert(t.profile.chooseThemeTitle, t.profile.chooseThemeMsg, [
+        { text: t.profile.themeLight, onPress: () => setThemeMode('light') },
+        { text: t.profile.themeDark, onPress: () => setThemeMode('dark') },
+        { text: t.profile.themeSystem, onPress: () => setThemeMode('system') },
+        { text: t.profile.cancel, style: 'cancel' },
+      ]);
+    }
+
+    function handleSelectLanguage() {
+      Alert.alert(t.profile.chooseLanguageTitle, t.profile.chooseLanguageMsg, [
+        { text: 'Tiếng Việt', onPress: () => setLanguage('vi') },
+        { text: 'English', onPress: () => setLanguage('en') },
+        { text: t.profile.cancel, style: 'cancel' },
+      ]);
+    }
+
     function handleLogout() {
-        Alert.alert('Log Out', 'Are you sure you want to log out of your account?', [
-        { text: 'Cancel', style: 'cancel' },
+        Alert.alert(t.profile.logout, t.profile.logoutConfirm, [
+        { text: t.profile.cancel, style: 'cancel' },
         {
-            text: 'Log Out',
+            text: t.profile.logout,
             style: 'destructive',
             onPress: () => {
             logout();
@@ -122,62 +148,68 @@ export function ProfileScreen(){
                   ]}
                 >
                   <Ionicons name="create-outline" size={14} color={colors.text} />
-                  <Text style={[profileStyles.editButtonText, { color: colors.text }]}>Edit Profile</Text>
+                  <Text style={[profileStyles.editButtonText, { color: colors.text }]}>{t.profile.editProfile}</Text>
                 </Pressable>
             </View>
           </View>
 
             {/*Account & Security*/}
-            <Card title="Account & Security">
+            <Card title={t.profile.accountSecurity}>
               <SettingRow
                 icon="shield-checkmark-outline"
-                title="Security"
-                value="Password & 2FA"
-                onPress={() => Alert.alert('Security', 'Change password')}   
+                title={t.profile.security}
+                value={t.profile.securityValue}
+                onPress={() => Alert.alert(t.profile.security, t.profile.securityAlert)}   
               />
               <SettingRow
                 icon="phone-portrait-outline"
-                title="Manage devices"
-                value="2 active"                                            
-                onPress={() => Alert.alert('Manage devices', 'List of devices')}
+                title={t.profile.manageDevices}
+                value={t.profile.manageDevicesValue}                                            
+                onPress={() => Alert.alert(t.profile.manageDevices, t.profile.manageDevicesAlert)}
               />
               <SettingRow
                 icon="people-outline"
-                title="Manage staff"
-                value="4 members"
+                title={t.profile.manageStaff}
+                value={t.profile.manageStaffValue}
                 isLast                                                       
-                onPress={() => Alert.alert('Manage staff', 'List of store staff')}
+                onPress={() => Alert.alert(t.profile.manageStaff, t.profile.manageStaffAlert)}
               />
             </Card>
 
             {/*card: preferences */}
-             <Card title="Preferences">
+             <Card title={t.profile.preferences}>
               <SettingRow
                 icon="language-outline"
-                title="Language"
-                value="English"
-                onPress={() => Alert.alert('Language', 'Choose Language')}
+                title={t.profile.language}
+                value={t.profile.languageName}
+                onPress={handleSelectLanguage}
+              />
+              <SettingRow
+                icon={isDark ? 'moon-outline' : 'sunny-outline'}
+                title={t.profile.theme}
+                value={themeLabel}
+                onPress={handleSelectTheme}
               />
               <SettingRow
                 icon="document-text-outline"
-                title="Privacy & Policy"
+                title={t.profile.privacyPolicy}
                 isLast
-                onPress={() => Alert.alert('Privacy & Policy', 'Terms of service')}
+                onPress={() => Alert.alert(t.profile.privacyPolicy, t.profile.privacyPolicyAlert)}
               />
             </Card>
 
             {/*card: help & instructions */}
-            <Card title="Support">
+            <Card title={t.profile.support}>
               <SettingRow
                 icon="book-outline"
-                title="Instruction to use app"
-                onPress={() => Alert.alert('Instruction', 'User Manual')}
+                title={t.profile.instruction}
+                onPress={() => Alert.alert(t.profile.instruction, t.profile.instructionAlert)}
               />
               <SettingRow
                 icon="help-buoy-outline"
-                title="Help & Support"
+                title={t.profile.helpSupport}
                 isLast
-                onPress={() => Alert.alert('Help & Support', 'Contact TSS Support')}
+                onPress={() => Alert.alert(t.profile.helpSupport, t.profile.helpSupportAlert)}
               />
             </Card>
 
@@ -191,7 +223,7 @@ export function ProfileScreen(){
               ]}
             >
               <Ionicons name="log-out-outline" size={20} color={colors.danger} />
-              <Text style={[profileStyles.logoutText, { color: colors.danger }]}>Log Out</Text>
+              <Text style={[profileStyles.logoutText, { color: colors.danger }]}>{t.profile.logout}</Text>
             </Pressable>
         </ScrollView>
     );

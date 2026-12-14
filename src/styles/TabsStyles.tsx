@@ -4,10 +4,10 @@ import type { AppColors } from '@/theme/theme';
 
 export const makeTabScreenOptions = (c: AppColors, isDark: boolean) => ({
   headerShown: false,
+  tabBarShowLabel: false,
   tabBarActiveTintColor: c.primary,
   tabBarInactiveTintColor: c.textMuted,
-  tabBarLabelStyle: { fontSize: 11, fontWeight: '600' as const },
-  tabBarItemStyle: { paddingVertical: 0 },
+  tabBarItemStyle: { paddingVertical: 0, justifyContent: 'center' as const },
   tabBarStyle: {
     position: 'absolute' as const,
     left: 24,

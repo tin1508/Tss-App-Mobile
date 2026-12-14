@@ -14,4 +14,5 @@ export type AuthContextType = {
     user: UserProfile | null;
     login: (profile?: UserProfile) => void;
     logout: () => void;
+    googleLogin: () => void;
 };

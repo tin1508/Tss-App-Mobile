@@ -1,16 +1,31 @@
-import {Pressable, Text, TextInput, View, StyleSheet, ScrollView, KeyboardAvoidingView, Platform} from 'react-native';
-import {useState} from 'react';
-import {authenticate} from '@/features/auth/service/authService';
-import {useTheme} from '@/hooks/use-theme';
+import {
+  Pressable,
+  Text,
+  TextInput,
+  View,
+  ScrollView,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
+
+import { useEffect, useState } from 'react';
+import * as AuthSession from 'expo-auth-session';
+import { discovery } from 'expo-auth-session/providers/google';
+
+import { authenticate } from '@/features/auth/service/authService';
+import { useTheme } from '@/hooks/use-theme';
 import { useGlobalStyles } from '@/hooks/use-global-styles';
-import {router} from 'expo-router';
-import {useAuth} from '@/features/auth/AuthContext';
-import {loginStyles} from '@/styles/LoginStyles';
-import {Ionicons} from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { useAuth } from '@/features/auth/AuthContext';
+import { loginStyles } from '@/styles/LoginStyles';
+import { Ionicons, FontAwesome } from '@expo/vector-icons';
+
+import { OAuthConfig } from '@/features/auth/config/OAuthConfig';
+import { getGoogleRedirectUri } from '@/features/auth/service/googleAuthService';
 
 export function LoginScreen(){
     const {colors} = useTheme();
-    const {login} = useAuth();
+    const {login, googleLogin} = useAuth();
     const globalStyles = useGlobalStyles();
 
     const [username, setUsername] = useState("");
@@ -19,7 +34,36 @@ export function LoginScreen(){
     const [rememberMe, setRememberMe] = useState(false);
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
-async function handleLogin() {
+
+    const [request, response, promptAsync] = AuthSession.useAuthRequest(
+      {
+        clientId: OAuthConfig.google.webClientId,
+        scopes: OAuthConfig.google.scopes,
+        redirectUri: getGoogleRedirectUri(),
+      },
+      discovery
+    )
+    useEffect(() => {
+      // console.log('Google OAuth response:', response);
+
+      if (response?.type === 'success') {
+        console.log('Google OAuth succeeded!');
+        console.log('Authorization code:', response.params.code);
+
+        googleLogin();
+        router.replace('/');
+      }
+
+      if (response?.type === 'error') {
+        console.error('Google OAuth error:', response.error);
+        setMessage('Google sign-in failed. Please try again.');
+      }
+
+      if (response?.type === 'dismiss') {
+        console.log('OAuth browser dismissed.');
+      }
+    }, [response]);
+    async function handleLogin() {
 
         if(!username.trim() || !password) {
             setMessage("Please enter both username and password.");
@@ -39,6 +83,20 @@ async function handleLogin() {
         }
         else setMessage("Invalid username or password.");
     }
+
+    // async function handleGoogleLogin(){
+    //    try {
+    //     console.log('Starting Google OAuth...');
+    //     console.log('Redirect URI:', getGoogleRedirectUri());
+    //     console.log('Request redirect URI:', request?.redirectUri);
+
+    //     const result = await promptAsync();
+
+    //     console.log('PROMPT RESULT:', result);
+    //   } catch (error) {
+    //     console.error('GOOGLE PROMPT ERROR:', error);
+    //   }
+    // }
 
     return (
     <KeyboardAvoidingView
@@ -71,9 +129,9 @@ async function handleLogin() {
           <View style={loginStyles.form}>
             {/* Username Field */}
             <View style={[loginStyles.inputWrapper, { backgroundColor: colors.background, borderColor: colors.border }]}>
-              <Ionicons name="mail-outline" size={20} color={colors.textMuted} style={loginStyles.inputIcon} />
+              <FontAwesome name="user-o" size={20} color={colors.textMuted} style={loginStyles.inputIcon} />
               <TextInput
-                placeholder="Enter your username"
+                placeholder="Enter your username or email"
                 placeholderTextColor={colors.textMuted}
                 value={username}
                 onChangeText={setUsername}
@@ -128,16 +186,25 @@ async function handleLogin() {
               </Text>
             </Pressable>
             {/* Divider */}
-            <View style={loginStyles.dividerRow}>
+            {/* <View style={loginStyles.dividerRow}>
               <View style={[loginStyles.dividerLine, { backgroundColor: colors.border }]} />
               <Text style={globalStyles.textMuted}>Or sign in with</Text>
               <View style={[loginStyles.dividerLine, { backgroundColor: colors.border }]} />
-            </View>
+            </View> */}
+            {/*Google buttons */}
+             
+            {/* <View style={[loginStyles.socialRow, loginStyles.socialButton]}>
+                  <Pressable onPress={handleGoogleLogin} disabled={!request} style={[loginStyles.socialButton, {borderColor: colors.border, backgroundColor: colors.background}]}>
+                  <Ionicons name="logo-google" size={18} color="#EA4335"/>
+                  <Text style={globalStyles.text}>Google</Text>
+                  </Pressable>
+            </View> */}
+
             {/* Footer */}
             <View style={loginStyles.footerRow}>
               <Text style={globalStyles.textMuted}>Don't have an account? </Text>
               <Pressable onPress={() => router.push('/register')}>
-                <Text style={[globalStyles.text, { fontWeight: '700' }]}>Create an account</Text>
+                <Text style={[globalStyles.text, { fontWeight: '500' }, {textDecorationLine: 'underline'}]}>Register to become a Store Owner</Text>
               </Pressable>
             </View>
           </View>

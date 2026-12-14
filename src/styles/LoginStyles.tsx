@@ -112,7 +112,9 @@ export const loginStyles = StyleSheet.create({
   },
   footerRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'center',
-    marginTop: 8,
+    alignItems: 'center',
+    rowGap: 4,
   },
 });
